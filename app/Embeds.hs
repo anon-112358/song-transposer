@@ -171,10 +171,9 @@ workerJsCode =
            \            if (!names || !songs) throw new CodeError(\"split failed on file: \" + ps[1], 500);\n\
            \\n\
            \            function convert(Uint8Arr) {\n\
-           \                var length = Uint8Arr.length;\n\
            \                let buffer = Buffer.from(Uint8Arr);\n\
-           \                var result = buffer.readUIntLE(0, length);\n\
-           \                return result;\n\
+           \                let result = buffer.readBigUInt64LE(0);\n\
+           \                return Number(result);\n\
            \            }\n\
            \\n\
            \            /**\n\

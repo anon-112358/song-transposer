@@ -248,6 +248,6 @@ workerJsCode =
            \                headers: { \"content-type\": \"application/octet-stream\" },\n\
            \            });\n\
            \        }\n\
-           \        return env.ASSETS.fetch(request);\n\
+           \        return new Response(\"Not Found\", { status: 404 });\n\
            \    },\n\
            \};"

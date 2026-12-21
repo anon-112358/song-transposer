@@ -111,9 +111,8 @@ wranglerConfig :: String
 wranglerConfig =
     "{\"name\": \"midi-server\",\
     \\"compatibility_date\": \"2026-12-09\",\
-    \\"run_worker_first\": true,\
     \\"main\": \"./worker.js\",\
-    \\"assets\": {\"directory\": \"./midi\",\"html_handling\": \"auto-trailing-slash\",\"not_found_handling\": \"none\"}}"
+    \\"assets\": {\"directory\": \"./midi\",\"run_worker_first\": true,\"binding\": \"ASSETS\",\"html_handling\": \"auto-trailing-slash\",\"not_found_handling\": \"none\"}}"
 
 workerJsCodeFileName :: String
 workerJsCodeFileName = "worker.js"

@@ -227,6 +227,8 @@ workerJsCode =
            \                    namesSplit.push([])\n\
            \                }\n\
            \            });\n\
+           \            console.log(\"namesSplitLen:\", namesSplit.length);\n\
+           \            console.log(\"songsSplitLen:\", songsSplit.length);\n\
            \\n\
            \            let i = 0;\n\
            \\n\
@@ -235,12 +237,16 @@ workerJsCode =
            \                const newI = convert(nbs) + i;\n\
            \                if (newI === i) throw new Error(\"newI == i in fetch\")\n\
            \                songsSplit.push(songs.subarray(i, newI));\n\
+           \                console.log(\"pushed song of len:\", songsSplit[songsSplit.length - 1].length);\n\
            \                i = newI;\n\
            \            }\n\
            \\n\
            \            const namesSplitStrs = namesSplit.map((ss) => Utf8ArrayToStr(ss))\n\
+           \            console.log(\"nameSplitStrs len:\", nameSplitStrs.length);\n\
            \            const requestedI = namesSplitStrs.findIndex((s) => s === ns[1])\n\
+           \            console.log(\"index found: \", requestedI);\n\
            \            const bytes = songsSplit[requestedI]\n\
+           \            console.log(\"output bytes len:\", bytes.length);\n\
            \\n\
            \            return new Response(bytes, {\n\
            \                headers: { \"content-type\": \"application/octet-stream\" },\n\

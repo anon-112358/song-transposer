@@ -1,5 +1,8 @@
 module Embeds where
 
+import Data.ByteString (ByteString)
+import Data.ByteString.Char8 qualified as C
+
 indexHtmlA :: String
 indexHtmlA =
     "<!DOCTYPE html>\n\
@@ -55,6 +58,9 @@ indexHtmlElement :: String -> String -> String -> String
 indexHtmlElement name date size =
     "      <tr><td><a href=\"" ++ name ++ "\">" ++ name ++ "</a></td><td>" ++ date ++ "</td><td class=\"size\">" ++ size ++ "</td></tr>\n"
 
+customContentType :: String
+customContentType = "application/custom"
+
 indexHtmlB :: String
 indexHtmlB =
     "    </tbody>\n\
@@ -63,5 +69,47 @@ indexHtmlB =
     \</body>\n\
     \</html>\n"
 
+lookupTableName :: String
+lookupTableName = "lookup.txt"
+
+-- example: "a.com", "batch33.bin", "beetles"
+lookupPostRequest :: String -> String -> String -> ByteString
+lookupPostRequest host file songName =
+    C.pack
+        ( "POST /"
+            ++ " HTTP/1.1\r\n\
+               \Host: "
+            ++ host
+            ++ "\r\n\
+               \Content-Type: "
+            ++ customContentType
+            ++ "\r\n\
+               \Connection: close\r\n\
+               \\r\n"
+            ++ "p:"
+            ++ file
+            ++ "\r\n"
+            ++ "n:"
+            ++ songName
+        )
+
+getRequest :: String -> String -> ByteString
+getRequest host path =
+    C.pack
+        ( "GET /"
+            ++ path
+            ++ " HTTP/1.1\r\n\
+               \Host: "
+            ++ host
+            ++ "\r\n\
+               \Connection: close\r\n\
+               \\r\n\
+               \"
+        )
+
 wranglerConfig :: String
-wranglerConfig = "{\"name\": \"midi-server\",\"compatibility_date\": \"2026-12-09\",\"assets\": {\"directory\": \"./midi\",\"html_handling\": \"auto-trailing-slash\",\"not_found_handling\": \"none\"}}"
+wranglerConfig =
+    "{\"name\": \"midi-server\",\
+    \\"compatibility_date\": \"2026-12-09\",\
+    \\"run_worker_first\": true,\
+    \\"assets\": \\{\"directory\": \"./midi\",\"html_handling\": \"auto-trailing-slash\",\"not_found_handling\": \"none\"}}"

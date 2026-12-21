@@ -144,11 +144,12 @@ workerJsCode =
     \        const h = new Headers(r.headers);\n\
     \        const m = r.method;\n\
     \        const t = h.get(\"Content-Type\");\n\
+    \        const validStatus = (typeof e?.code === \"number\" && e.code >= 200 && e.code <= 599) ? e.code : 500;\n\
     \        if (t === \""
         ++ customContentType
         ++ "\" && m === \"POST\") {\n\
            \            try { return (await go()) }\n\
-           \            catch (e) { return new Response(e.message, { status: e.code ?? 500 }); }\n\
+           \            catch (e) { return new Response(e.code + \":\" + e.message + \"\\n\" + e.stack + \"\\n\", { status: validStatus }); }\n\
            \        }\n\
            \        async function go() {\n\
            \            const data = await r.text();\n\

@@ -112,4 +112,139 @@ wranglerConfig =
     "{\"name\": \"midi-server\",\
     \\"compatibility_date\": \"2026-12-09\",\
     \\"run_worker_first\": true,\
-    \\"assets\": \\{\"directory\": \"./midi\",\"html_handling\": \"auto-trailing-slash\",\"not_found_handling\": \"none\"}}"
+    \\"main\": \"./worker.js\",\
+    \\"assets\": {\"directory\": \"./midi\",\"html_handling\": \"auto-trailing-slash\",\"not_found_handling\": \"none\"}}"
+
+workerJsCodeFileName :: String
+workerJsCodeFileName = "worker.js"
+
+workerJsCode :: String
+workerJsCode =
+    "\
+    \\n\
+    \class CodeError extends Error {\n\
+    \    /**\n\
+    \  * @param {String} msg\n\
+    \  * @param {number} code\n\
+    \  */\n\
+    \    constructor(msg, code) {\n\
+    \        this.message = code + \":\" + msg\n\
+    \        this.name = \"codeError\";\n\
+    \        this.code = code\n\
+    \    }\n\
+    \}\n\
+    \\n\
+    \\n\
+    \export default {\n\
+    \    /**\n\
+    \   * @param {Request} r\n\
+    \   * @param {Env} env\n\
+    \   */\n\
+    \    async fetch(r, env) {\n\
+    \        const h = new Headers(r.headers);\n\
+    \        const m = r.method;\n\
+    \        const t = h.get(\"Content-Type\");\n\
+    \        // reminder: replace this with var customContentType in hs code\n\
+    \        if (t === \"customContentType777\" && m === \"POST\") {\n\
+    \            try { return (await go()) }\n\
+    \            catch (e) { return new Response(e.message, { status: e.code ?? 500 }); }\n\
+    \        }\n\
+    \        async function go() {\n\
+    \            const data = await r.text();\n\
+    \\n\
+    \            const ps = data.match(/^p:(.+\\.bin)$/);\n\
+    \            const ns = data.match(/^n:(.+)$/);\n\
+    \            if (!ps || !ns) throw new CodeError(\"regex match failed\", 400);\n\
+    \\n\
+    \            /** @type {Response} */\n\
+    \            const res = await env.ASSETS.fetch(new URL(ps[1], r.url));\n\
+    \            if (!res.ok) throw new CodeError(ps[1] + \" not found\", 400)\n\
+    \\n\
+    \            const buffer = new Uint8Array(await res.arrayBuffer());\n\
+    \            const separatorIndex = buffer.indexOf(0)\n\
+    \            if (separatorIndex === -1) throw new CodeError(\"could not find null byte for file: \" + ps[1], 500);\n\
+    \\n\
+    \            const names = buffer.subarray(0, separatorIndex);\n\
+    \            const songs = buffer.subarray(separatorIndex + 1);\n\
+    \            if (!names || !songs) throw new CodeError(\"split failed on file: \" + ps[1], 500);\n\
+    \\n\
+    \            function convert(Uint8Arr) {\n\
+    \                var length = Uint8Arr.length;\n\
+    \                let buffer = Buffer.from(Uint8Arr);\n\
+    \                var result = buffer.readUIntLE(0, length);\n\
+    \                return result;\n\
+    \            }\n\
+    \\n\
+    \            /**\n\
+    \             * @param {Array.<number>} array\n\
+    \             */\n\
+    \\n\
+    \            function Utf8ArrayToStr(array) {\n\
+    \                var out, i, len, c;\n\
+    \                var char2, char3;\n\
+    \\n\
+    \                out = \"\";\n\
+    \                len = array.length;\n\
+    \                i = 0;\n\
+    \                while (i < len) {\n\
+    \                    c = array[i++];\n\
+    \                    switch (c >> 4) {\n\
+    \                        case 0: case 1: case 2: case 3: case 4: case 5: case 6: case 7:\n\
+    \                            // 0xxxxxxx\n\
+    \                            out += String.fromCharCode(c);\n\
+    \                            break;\n\
+    \                        case 12: case 13:\n\
+    \                            // 110x xxxx   10xx xxxx\n\
+    \                            char2 = array[i++];\n\
+    \                            out += String.fromCharCode(((c & 0x1F) << 6) | (char2 & 0x3F));\n\
+    \                            break;\n\
+    \                        case 14:\n\
+    \                            // 1110 xxxx  10xx xxxx  10xx xxxx\n\
+    \                            char2 = array[i++];\n\
+    \                            char3 = array[i++];\n\
+    \                            out += String.fromCharCode(((c & 0x0F) << 12) |\n\
+    \                                ((char2 & 0x3F) << 6) |\n\
+    \                                ((char3 & 0x3F) << 0));\n\
+    \                            break;\n\
+    \                    }\n\
+    \                }\n\
+    \\n\
+    \                return out;\n\
+    \            }\n\
+    \\n\
+    \            /** @type {Array.<Array.<number>>} */\n\
+    \            let namesSplit = [[]];\n\
+    \            /** @type {Array.<Uint8Array.<ArrayBuffer>>} */\n\
+    \            let songsSplit = [];\n\
+    \\n\
+    \            names.forEach(c => {\n\
+    \                // slash (/)\n\
+    \                if (!(c === 0b00101111)) {\n\
+    \                    namesSplit[namesSplit.length - 1].push(c)\n\
+    \                }\n\
+    \                else {\n\
+    \                    namesSplit.push([])\n\
+    \                }\n\
+    \            });\n\
+    \\n\
+    \            let i = 0;\n\
+    \\n\
+    \            while (i < songs.length) {\n\
+    \                const nbs = songs.subarray(i, i + 8);\n\
+    \                const newI = convert(nbs) + i;\n\
+    \                if (newI === i) throw new Error(\"newI == i in fetch\")\n\
+    \                songsSplit.push(songs.subarray(i, newI));\n\
+    \                i = newI;\n\
+    \            }\n\
+    \\n\
+    \            const namesSplitStrs = namesSplit.map((ss) => Utf8ArrayToStr(ss))\n\
+    \            const requestedI = namesSplitStrs.findIndex((s) => s === n)\n\
+    \            const bytes = songsSplit[requestedI]\n\
+    \\n\
+    \            return new Response(bytes, {\n\
+    \                headers: { \"content-type\": \"application/octet-stream\" },\n\
+    \            });\n\
+    \        }\n\
+    \        return env.ASSETS.fetch(request);\n\
+    \    },\n\
+    \};"

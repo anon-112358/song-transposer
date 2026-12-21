@@ -12,7 +12,7 @@ import Data.List (intercalate, isInfixOf)
 import Data.Maybe (fromMaybe, isNothing)
 import Data.Time (DayOfMonth, MonthOfYear, TimeOfDay (todHour, todMin), UTCTime (utctDayTime), Year, timeToTimeOfDay, toGregorian)
 import Data.Time.Clock (getCurrentTime, utctDay)
-import Embeds (indexHtmlA, indexHtmlB, indexHtmlElement, lookupTableName, wranglerConfig)
+import Embeds (indexHtmlA, indexHtmlB, indexHtmlElement, lookupTableName, workerJsCode, workerJsCodeFileName, wranglerConfig)
 import GHC.Base (join)
 import GHC.IORef (readIORef)
 import GHC.OldList (sortBy)
@@ -120,6 +120,11 @@ writeNames path names = Prelude.writeFile (joinPath [path, "midi", lookupTableNa
     content = unlines $ map encode names
     encode (fp, ns) = (takeFileName fp ++ "/") ++ intercalate "/" ns
 
+-- insert worker code
+
+writeWorker :: FilePath -> IO ()
+writeWorker path = Prelude.writeFile (joinPath [path, workerJsCodeFileName]) workerJsCode
+
 -- insert index.html
 
 makeIndex :: FilePath -> [(FilePath, Int)] -> IO ()
@@ -170,6 +175,7 @@ uploadServer zipPath = do
         Directory.createDirectoryIfMissing True contentDir
         putStrLn ("Temporary directory being used for staging server: " ++ staging)
         setupFolder staging
+        writeWorker staging
         putStrLn "Extracting songs..."
         songData <- getSongs zipPath
         putStrLn ("Inserting songs at " ++ contentDir ++ "...")

@@ -155,8 +155,8 @@ workerJsCode =
            \        async function go() {\n\
            \            const data = await r.text();\n\
            \\n\
-           \            const ps = data.match(/^p:(.+\\.bin)$/m);\n\
-           \            const ns = data.match(/^n:(.+)$/m);\n\
+           \            const ps = data.match(/p:(.+\\.bin)/);\n\
+           \            const ns = data.match(/n:(.+)/);\n\
            \            if (!ps || !ns) throw new CodeError(\"regex match failed\", 400);\n\
            \\n\
            \            /** @type {Response} */\n\

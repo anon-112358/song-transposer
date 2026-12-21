@@ -239,7 +239,7 @@ workerJsCode =
            \            }\n\
            \\n\
            \            const namesSplitStrs = namesSplit.map((ss) => Utf8ArrayToStr(ss))\n\
-           \            const requestedI = namesSplitStrs.findIndex((s) => s === n)\n\
+           \            const requestedI = namesSplitStrs.findIndex((s) => s === ns[1])\n\
            \            const bytes = songsSplit[requestedI]\n\
            \\n\
            \            return new Response(bytes, {\n\

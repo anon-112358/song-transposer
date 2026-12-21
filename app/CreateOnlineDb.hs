@@ -190,5 +190,5 @@ uploadServer zipPath = do
         installWrangler staging
         putStrLn "Deploying server..."
         link <- loginAndDeploy staging apiToken
-        putStrLn "Server deployed at URL:"
+        putStr "Server deployed at URL: "
         putStrLn link

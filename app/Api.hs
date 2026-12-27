@@ -5,6 +5,7 @@ import Control.Exception qualified as E
 import Data.ByteString.Char8 qualified as C
 import Data.List.NonEmpty qualified as NE
 import Data.List.Split (wordsBy)
+import Data.Maybe (fromMaybe, isNothing)
 import Embeds (getRequest, lookupTableName)
 import Network.Socket (
     AddrInfo (addrAddress, addrSocketType),
@@ -20,6 +21,15 @@ import Network.Socket (
  )
 import Network.Socket.ByteString (recv, sendAll)
 
+data Response = Response
+    { resCode :: Int
+    , resIsFail :: Bool
+    , resContentLength :: Int
+    , resContentType :: String
+    , resData :: String
+    }
+    deriving (Show)
+
 -- [(serverHostName, batch, [(pos, name)])]
 listSongs :: IO [(String, String, [(Int, String)])]
 listSongs = fmap concat ((>>=) getServers (mapM getList))
@@ -27,13 +37,16 @@ listSongs = fmap concat ((>>=) getServers (mapM getList))
     getList :: String -> IO [(String, String, [(Int, String)])]
     getList hostName = do
         let response = sendGetReq hostName lookupTableName
+        let res = headerToResponse
         format hostName response
 
-filterHeader :: IO C.ByteString -> IO (Maybe C.ByteString)
-filterHeader requestResult = undefined
+headerToResponse :: String -> IO (Maybe Response)
+headerToResponse requestResult = undefined
   where
-    str = C.unpack <$> requestResult
-    split = lines <$> str
+    splitByLineUnsafe = lines requestResult
+    splitByLine = if length splitByLineUnsafe >= 2 then Just splitByLineUnsafe else Nothing
+    x = fmap head splitByLine
+    xs = fmap tail splitByLine
 
 format :: String -> IO C.ByteString -> IO [(String, String, [(Int, String)])]
 format serverName requestResult = res
@@ -49,11 +62,11 @@ sendGetReq host file = do
         "http"
         ( \s -> do
             sendAll s (getRequest host file)
-            recieveFromSocket s
+            receiveFromSocket s
         )
 
-recieveFromSocket :: Socket -> IO C.ByteString
-recieveFromSocket s = C.concat <$> recieveFromSocket' s mempty
+receiveFromSocket :: Socket -> IO C.ByteString
+receiveFromSocket s = C.concat <$> recieveFromSocket' s mempty
 
 recieveFromSocket' :: Socket -> IO [C.ByteString] -> IO [C.ByteString]
 recieveFromSocket' s acc = recv s 4096 >>= (\chunk -> if C.null chunk then fmap reverse acc else recieveFromSocket' s ((chunk :) <$> acc))

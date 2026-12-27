@@ -237,7 +237,7 @@ workerJsCode =
            \                const newI = convert(nbs) + i + 8;\n\
            \                if (newI === i) throw new CodeError(\"newI == i in fetch\", 500)\n\
            \                songsSplit.push(songs.subarray(i, newI));\n\
-           \                console.log(\"pushed song of len:\", songsSplit[songsSplit.length - 1].length);\n\
+           \                // console.log(\"pushed song of len:\", songsSplit[songsSplit.length - 1].length);\n\
            \                i = newI;\n\
            \            }\n\
            \\n\

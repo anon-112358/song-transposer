@@ -44,6 +44,7 @@ static int sfo_riffchunk_read(struct sfo_riffchunk* parent, struct sfo_riffchunk
 	return 1;
 }
 
+#ifndef MYLIB_NO_MAIN
 int main(int argc, const char** argv)
 {
 	const char* arg_sf_in  = (argc > 1 ? argv[1] : NULL);
@@ -205,3 +206,4 @@ int main(int argc, const char** argv)
 	fprintf(stderr, "Passed input file is not a valid soundfont file\n\n");
 	goto print_usage;
 }
+#endif

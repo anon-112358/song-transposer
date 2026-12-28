@@ -33,6 +33,7 @@ fileLimit = 1024 * 1024 * 20 -- 5 MiB of headroom
 -- todo: make the process use 1 file at a time rather than an array, then use forEntries properly
 -- todo: use Api to list songs and only extract ones that aren't already in the thing. needs URL
 -- todo: add a compile flag that doesn't include this file or its dependencies
+-- todo: why don't I just use the zip package I already have to zip songs into the batchN.bin instead of making my own file type?
 
 -- utils
 

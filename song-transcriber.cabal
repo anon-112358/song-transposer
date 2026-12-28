@@ -27,10 +27,14 @@ executable song-transposer
         if os(darwin)
             ghc-options: -optl-Wl,-dead_strip -optl-Wl,-S
 
-    other-modules: CreateOnlineDb, ArgsParse, Embeds, Api, Appdata
+    other-modules: CreateOnlineDb, ArgsParse, Embeds, Api, Appdata, Player, Soundfont
 
-    build-depends:    split ^>=0.2.5.1, time ^>=1.12.2, directory ^>=1.3.8.5, bytestring ^>=0.12.2.0, process ^>=1.6.26.1, filepath ^>=1.5.4.0, base ^>=4.20.2.0, zip ^>=2.4.0, temporary ^>=1.3, network ^>=3.2.16.0
+    build-depends:    split ^>=0.2.5.1, time ^>=1.12.2, directory ^>=1.3.8.5, bytestring ^>=0.12.2.0, process ^>=1.6.26.1, filepath ^>=1.5.4.0, base ^>=4.20.2.0, zip ^>=2.4.0, temporary ^>=1.3, network ^>=3.2.16.0, binary ^>=0.8.9.3
 
+    include-dirs:     TSF/
+    includes:         TSF/tsf.h
+    c-sources:        TSF/sfotool/main.c
+    cc-options:       -DMYLIB_NO_MAIN, -DTSF_IMPLEMENTATION
 
     hs-source-dirs:   app
 
